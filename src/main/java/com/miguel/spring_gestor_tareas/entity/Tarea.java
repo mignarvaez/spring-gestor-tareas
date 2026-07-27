@@ -1,5 +1,6 @@
 package com.miguel.spring_gestor_tareas.entity;
 
+import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -15,7 +16,13 @@ import java.time.LocalDateTime;
  * - @NoArgsConstructor: Crea constructor vacio, usado por frameworks como Hibernate.
  * - @AllArgsConstructor: Genera constructor con un parametro por cada uno de los campos definidos en la clase.
  *      Usado para facilitar inicializacion de objetos.
+ * - @Entity: Le indica a JPA/Hibernate que esta clase es una entidad persistente, es decir se debe mapear
+ *      a una tabla en la base de datos. Debe tener un campo marcado con @Id(clave primaria), cada atributo
+ *      se convierte en una columna a menos que se lo excluya con @Transient.
+ *  - @Table(name = "tareas"): Indica el nombre de la tabla con la que sea mapeara la clase
  */
+@Entity
+@Table(name = "tareas")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -23,31 +30,53 @@ public class Tarea {
 
     /**
      * Identificador de la tarea
+     * - @Id: indica cual es la clave primaria de la entidad
+     * - @GeneratedValue(strategy = GenerationType.IDENTITY): Indica que el campo  ID será autogenerado
+     *      por la base de datos usando una columna con autoincremento
      */
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     /**
      * Titulo de la tarea
+     * - @Column(nullable = false): indica que la columna asociada a este atributo no puede ser nula
      */
+    @Column(nullable = false)
     private String titulo;
 
     /**
      * Descripción de la tarea
+     * - @Column(length = 500): Establece una longitud máxima de 500 caracteres para esta columna
      */
+    @Column(length = 500)
     private String descripcion;
 
     /**
      * Indica si la tarea ha sido completada
-     * Se usa el objeto Boolean en vez del tipo de dato
-     * primitivo debido a que al momento de deserializar
-     * el campo desde el request este viene nulo (si no especificamos
-     * en el request el valor del campo)
+     * El valor por defecto sera false
      */
-    private Boolean completada;
+    @Column(nullable = false)
+    private Boolean completada = false;
 
     /**
      * Indica la fecha de cración de la tarea.
      * Se usa LocalDateTime: represeneta una fecha y hora sin zona horaria
+     * - @Column(name = "fecha_creacion", nullable = false, updatable = false) indica que el campo se almacenará en la columna
+     *      llamada fecha_creacion (jpa lo hace automaticamente pero se deja para entender el concepto),
+     *      además de indicar que esta columna no puede ser nula y no puede actualizarse después de insertada
      */
+    @Column(name = "fecha_creacion", nullable = false)
     private LocalDateTime fechaCreacion;
+
+    /**
+     * Inicializa la fecha de creación de la tarea
+     * - @PrePersist: es un callback (metodo que se ejecuta automaticamente durante el ciclo de vida de una entidad)
+     *      de JPA que se ejecuta justo antes de insertar la entidad en la base de datos. En este caso antes de
+     *      guardar la entidad, se asigna la fecha actual (LocalDateTime.now()) al campo fechaCreacion
+     */
+    @PrePersist
+    protected void onCreate(){
+        this.fechaCreacion = LocalDateTime.now();
+    }
 }
