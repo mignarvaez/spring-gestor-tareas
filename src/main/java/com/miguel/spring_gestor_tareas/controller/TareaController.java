@@ -1,12 +1,21 @@
 package com.miguel.spring_gestor_tareas.controller;
 
-import com.miguel.spring_gestor_tareas.entity.Tarea;
+import com.miguel.spring_gestor_tareas.dto.TareaRequest;
+import com.miguel.spring_gestor_tareas.dto.TareaResponse;
 import com.miguel.spring_gestor_tareas.service.TareaService;
+import jakarta.validation.Valid;
+import org.jspecify.annotations.NonNull;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Controlador de tareas, se encarga de gestionar peticones HTTP, validar datos
@@ -53,8 +62,42 @@ public class TareaController {
      * @return una lista con todas las tareas registradas
      */
     @GetMapping
-    public List<Tarea> listarTareas() {
+    public List<TareaResponse> listarTareas() {
         return tareaService.obtenerTareas();
+    }
+
+    /**
+     * Lista las tareas con soporte de paginación y ordenamiento.
+     *
+     * @param page    número de página a consultar (por defecto 0).
+     * @param size    cantidad de elementos por página (por defecto 5).
+     * @param sortBy  campo por el cual se ordenan los resultados (por defecto "fechaCreacion").
+     * @param sortDir dirección del ordenamiento: ASC o DESC (por defecto DESC).
+     * @return ResponseEntity con un mapa que contiene:
+     * - "tareas": lista de tareas en la página solicitada.
+     * - "totalItems": número total de elementos.
+     * - "paginaActual" la página actual
+     * - "totalPages": número total de páginas.
+     * - "hasNext": indicador si existe una página siguiente.
+     * - "hasPrevious": indicador si existe una página anterior.
+     * La respuesta se devuelve con estado HTTP 200 (OK).
+     */
+
+    @GetMapping("/paginadas")
+    public ResponseEntity<Map<String, Object>> listarTareas(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "5") int size,
+            @RequestParam(defaultValue = "fechaCreacion") String sortBy,
+            @RequestParam(defaultValue = "DESC") String sortDir
+    ) {
+        // Sort es en Spring Data JPA una configuracion de ordenamiento
+        Sort sort = sortDir.equalsIgnoreCase("ASC") ?
+                Sort.by(sortBy).ascending() :
+                Sort.by(sortBy).descending();
+        Pageable pageable = PageRequest.of(page, size, sort);
+        Page<TareaResponse> tareaResponsePage = tareaService.obtenerTareas(pageable);
+
+        return getMapResponseEntity(tareaResponsePage);
     }
 
     /**
@@ -69,7 +112,7 @@ public class TareaController {
      * TareaNoEncontradaException
      */
     @GetMapping("/{id}")
-    public Tarea obtenerTareaPorId(@PathVariable Long id) {
+    public TareaResponse obtenerTareaPorId(@PathVariable Long id) {
         return tareaService.obtenerTarea(id);
     }
 
@@ -78,14 +121,15 @@ public class TareaController {
      * - @PostMapping:Mapea solicitudes HTTP POST, envia datos al servidor y crea nuevos recursos.
      * - @RequestBody: Convierte automáticamene datos del cuerpo de una petición HTTP (como
      * JSON o XML) en un objeto.
-     * - ResponseEntity<Tarea>: Permite construir una respuesta HTTP completa (Código de estado,
-     * headers, etc.) envolviendo al objeto de tipo Tarea
+     * - ResponseEntity<TareaResponse>: Permite construir una respuesta HTTP completa (Código de estado,
+     * headers, etc.) envolviendo al objeto de tipo TareaResponse
+     * - @Valid: Activa la validación automática de los objetos que llevan anotaciones de validación
      *
      * @return Una respuesta con código HTTP 201 (created) y la tarea creaada como parte del cuerpo
      */
     @PostMapping
-    public ResponseEntity<Tarea> crearTarea(@RequestBody Tarea tarea) {
-        Tarea tareaGuardada = tareaService.crearTarea(tarea);
+    public ResponseEntity<TareaResponse> crearTarea(@Valid @RequestBody TareaRequest tarea) {
+        TareaResponse tareaGuardada = tareaService.crearTarea(tarea);
         return ResponseEntity.status(HttpStatus.CREATED).body(tareaGuardada);
     }
 
@@ -99,18 +143,19 @@ public class TareaController {
      * - @PathVariable: Extrae valores variables de la ruta de una URL (/{id})
      * - @RequestBody: Convierte automáticamene datos del cuerpo de una petición HTTP (como
      * JSON o XML) en un objeto.
-     * -  ResponseEntity<Tarea>: Permite construir una respuesta HTTP completa (Código de estado,
-     * headers, etc.) envolviendo al objeto de tipo Tarea
+     * -  ResponseEntity<TareaResponse>: Permite construir una respuesta HTTP completa (Código de estado,
+     * headers, etc.) envolviendo al objeto de tipo TareaReponse
+     * - @Valid: Activa la validación automática de los objetos que llevan anotaciones de validación
      *
-     * @param id               la id de la tarea a actualizar
-     * @param tareaActualizada una tarea con los campos a actualizar
-     * @return Una respuesta con la entidad actualizada o lanza excepción TareaNotFoundException
+     * @param id           la id de la tarea a actualizar
+     * @param tareaRequest una tarea con los campos a actualizar
+     * @return Una respuesta con la tareaResponse actualizada
      * 404.
      *
      */
     @PutMapping("/{id}")
-    public Tarea actualizarTarea(@PathVariable Long id, @RequestBody Tarea tareaActualizada) {
-        return tareaService.actualizarTarea(id, tareaActualizada);
+    public TareaResponse actualizarTarea(@PathVariable Long id, @Valid @RequestBody TareaRequest tareaRequest) {
+        return tareaService.actualizarTarea(id, tareaRequest);
     }
 
     /**
@@ -128,8 +173,8 @@ public class TareaController {
      */
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> eliminarTarea(@PathVariable Long id) {
-         tareaService.eliminarTarea(id);
-         return ResponseEntity.ok().build();
+        tareaService.eliminarTarea(id);
+        return ResponseEntity.ok().build();
     }
 
     /**
@@ -139,7 +184,7 @@ public class TareaController {
      * @return la lista de tareas que cumplan con el estado indicado
      */
     @GetMapping("/completeda/{status}")
-    public List<Tarea> obtenerTareasPorEstado(@PathVariable boolean status) {
+    public List<TareaResponse> obtenerTareasPorEstado(@PathVariable boolean status) {
         return tareaService.obtenerTareasPorEstado(status);
     }
 
@@ -147,12 +192,87 @@ public class TareaController {
      * Retorna las tareas que contengan en su titulo el valor indicado por parametro
      * - @RequestParam String titulo: @RequestParam vincula un valor de la query string (?clave=valor)
      * con un argumento del método del controlador.
-     * Ejemplo:GET /buscar?titulo=Reporte
+     * Ejemplo:GET /busqueda?titulo=Reporte
+     *
      * @param titulo el valor del titulo a buscar
      * @return la lista de tareas que tengan en su titulo el valor del parametro.
      */
-    @GetMapping("/busqueda")
-    public List<Tarea> obtenerTareasPorTitulo(@RequestParam String titulo) {
+    @GetMapping("/busqueda/titulo")
+    public List<TareaResponse> obtenerTareasPorTitulo(@RequestParam String titulo) {
         return tareaService.obtenerTareasPorTitulo(titulo);
+    }
+
+    /**
+     * Busca tareas aplicando filtros opcionales y paginación.
+     *
+     * @param titulo     filtro opcional por título de la tarea (puede ser null).
+     * @param completada filtro opcional por estado de la tarea (true = completada, false = pendiente).
+     * @param page       número de página a consultar (por defecto 0).
+     * @param size       cantidad de elementos por página (por defecto 5).
+     * @param sortBy     campo por el cual se ordenan los resultados (por defecto "fechaCreacion").
+     * @param sortDir    dirección del ordenamiento: ASC o DESC (por defecto DESC).
+     * @return ResponseEntity con un mapa que contiene:
+     * - "tareas": lista de tareas filtradas en la página solicitada.
+     * - "paginaActual": número de la página actual.
+     * - "totalItems": número total de elementos encontrados.
+     * - "totalPages": número total de páginas disponibles.
+     * - "hasNext": indicador si existe una página siguiente.
+     * - "hasPrevious": indicador si existe una página anterior.
+     * La respuesta se devuelve con estado HTTP 200 (OK).
+     * <p>
+     * Este endpoint permite combinar filtros por título y estado, o realizar búsquedas generales
+     * con soporte de paginación y ordenamiento.
+     */
+
+    @GetMapping("/busqueda/filtro")
+    public ResponseEntity<Map<String, Object>> buscarTareas(
+            @RequestParam(required = false) String titulo,
+            @RequestParam(required = false) Boolean completada,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "5") int size,
+            @RequestParam(defaultValue = "fechaCreacion") String sortBy,
+            @RequestParam(defaultValue = "DESC") String sortDir
+    ) {
+
+        // Sort es en Spring Data JPA una configuracion de ordenamiento
+        Sort sort = sortDir.equalsIgnoreCase("ASC") ?
+                Sort.by(sortBy).ascending() :
+                Sort.by(sortBy).descending();
+        Pageable pageable = PageRequest.of(page, size, sort);
+
+        Page<TareaResponse> tareaResponsePage;
+
+        if (titulo != null && completada != null) {
+            // Filtramos por ambos campos
+            tareaResponsePage = tareaService.obtenerTareasPorTituloYEstado(titulo,
+                    completada, pageable);
+        } else if (titulo != null) {
+            tareaResponsePage = tareaService.obtenerTareasPorTitulo(titulo, pageable);
+        } else if (completada != null) {
+            tareaResponsePage = tareaService.obtenerTareasPorEstado(completada, pageable);
+        } else {
+            tareaResponsePage = tareaService.obtenerTareas(pageable);
+        }
+
+        return getMapResponseEntity(tareaResponsePage);
+    }
+
+    /**
+     * Construye el objeto ResponseEntity con base en la lista paginada de tareas
+     *
+     * @param tareaResponsePage la lista paginada de tareas
+     * @return el objeto ResponseEntity que se envía al cliente
+     */
+    @NonNull
+    private ResponseEntity<Map<String, Object>> getMapResponseEntity(Page<TareaResponse> tareaResponsePage) {
+        Map<String, Object> response = new HashMap<>();
+        response.put("tareas", tareaResponsePage.getContent());
+        response.put("paginaActual", tareaResponsePage.getNumber());
+        response.put("totalItems", tareaResponsePage.getTotalElements());
+        response.put("totalPages", tareaResponsePage.getTotalPages());
+        response.put("hasNext", tareaResponsePage.hasNext());
+        response.put("hasPrevious", tareaResponsePage.hasPrevious());
+
+        return new ResponseEntity<>(response, HttpStatus.OK);
     }
 }

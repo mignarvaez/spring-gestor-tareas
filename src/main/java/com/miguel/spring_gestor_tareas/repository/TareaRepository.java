@@ -1,6 +1,8 @@
 package com.miguel.spring_gestor_tareas.repository;
 
 import com.miguel.spring_gestor_tareas.entity.Tarea;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -52,4 +54,49 @@ public interface TareaRepository extends JpaRepository<Tarea, Long> {
      */
     @Query("SELECT t FROM Tarea t WHERE t.completada = :completada")
     List<Tarea> findTareasPorEstado(@Param("completada") boolean completada);
+
+    /**
+     * Metodo que filtra tareas por estado y devuelve los resultados paginados y ordenados
+     * Los Pageables en Spring Data JPA sirven para manejar paginación y ordenamiento de resultados,
+     * permitiendo dividir grandes conjuntos de datos en paginas mas pequeñas, facilitando el ordenamiento
+     * y optimizando el rendimiento y usabilidad de las APIs
+     * @param completeda el estado a buscar
+     * @param pageable el objeto pageable
+     * - Page: es un objeto que incluye no solo la lista de tareas, sino también la información de
+     * paginación (total de páginas, numero de elementos, etc)
+     * - Pageable: permite pasar parametros de paginación como pagina 0 con tamaño 10, ordenadas
+     * por fecha.
+     * @return la respuesta paginada
+     */
+    Page<Tarea> findByCompletada(boolean completeda, Pageable pageable);
+
+    /**
+     * Metodo que filtra tareas por contenido del titulo y devuelve resultados paginados y ordenados
+     * @param titulo el titulo a buscar
+     * @param pageable el ojeto pagable
+     * @return la respuesta paginada
+     */
+    Page<Tarea>findByTituloContainingIgnoreCase(String titulo, Pageable pageable);
+
+    /**
+     * Ejecuta una consulta personalizada que filtra según el valor del campo completada
+     * @param completada el estado por el que se filtrara las tareas
+     * @param pageable el objeto pageable
+     * @return el resultado paginado
+     */
+    @Query("SELECT t FROM Tarea t WHERE t.completada = :completada")
+    Page<Tarea> findTareasPorEstado(@Param("completada") boolean completada,  Pageable pageable);
+
+    /**
+     * Ejecuta una consulta personalizada para filtrar las tareas según titulo y estado
+     * @param titulo el titulo buscado
+     * @param completada el estado buscado
+     * @param pageable el objeto pageable
+     * @return la lista paginada de tareas que cumplen el criterio
+     */
+    @Query("SELECT t " +
+            "FROM Tarea t " +
+            "WHERE LOWER(t.titulo) LIKE LOWER(CONCAT('%', :titulo, '%')) " +
+            "AND t.completada = :completada")
+    Page<Tarea> findByTituloContainingAndCompleteda(String titulo, Boolean completada, Pageable pageable);
 }

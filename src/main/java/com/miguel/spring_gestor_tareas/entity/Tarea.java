@@ -2,6 +2,7 @@ package com.miguel.spring_gestor_tareas.entity;
 
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -20,12 +21,15 @@ import java.time.LocalDateTime;
  *      a una tabla en la base de datos. Debe tener un campo marcado con @Id(clave primaria), cada atributo
  *      se convierte en una columna a menos que se lo excluya con @Transient.
  *  - @Table(name = "tareas"): Indica el nombre de la tabla con la que sea mapeara la clase
+ *  - @Builder: Genera automaticamente el patrón Builder para la entidad, permitiendo crear objetos de manera
+ *  legible y flexible sin escribir constructores largos y multiples setters.
  */
 @Entity
 @Table(name = "tareas")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
+@Builder
 public class Tarea {
 
     /**

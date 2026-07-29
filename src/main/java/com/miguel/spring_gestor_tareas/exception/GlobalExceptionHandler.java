@@ -2,12 +2,14 @@ package com.miguel.spring_gestor_tareas.exception;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.context.request.WebRequest;
 
 import java.time.LocalDateTime;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -17,7 +19,6 @@ import java.util.Map;
  */
 @ControllerAdvice
 public class GlobalExceptionHandler {
-
 
     /**
      * Gestiona las excepciones de tipo TareaNoEncontradaException
@@ -39,6 +40,31 @@ public class GlobalExceptionHandler {
                 replace("uri=", ""));
 
         return new ResponseEntity<>(body, HttpStatus.NOT_FOUND);
+    }
+
+    /**
+     * Gestiona las excepciones de validación
+     * @param ex la excepcion de validación
+     * @param request la petición que genero la excepción
+     * @return una respuesta de tipo HTTP 500 con información estructurada
+     */
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<Map<String, Object>>handleMethodArgumentNotValidException
+    (MethodArgumentNotValidException ex, WebRequest request) {
+        Map<String, Object> body = new HashMap<>();
+        body.put("timestamp", LocalDateTime.now());
+        body.put("message", ex.getMessage());
+        body.put("path", request.getDescription(false).
+                replace("uri=", ""));
+
+        // Se obtienen todos los errores de los campos validados, se transforma cada error
+        // en un mensaje del tipo nombreCampo: mensajeDeError y se almacena el resultado
+        // en una lista
+        List<String> errors = ex.getBindingResult().getFieldErrors().stream()
+                .map(fieldError -> fieldError.getField() + ": " + fieldError.getDefaultMessage())
+                .toList();
+        body.put("errors", errors);
+        return new ResponseEntity<>(body, HttpStatus.BAD_REQUEST);
     }
 
     /**
