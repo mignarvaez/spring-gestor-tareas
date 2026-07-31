@@ -14,6 +14,7 @@ public record TareaResponse (
         String titulo,
         String descripcion,
         boolean completada,
-        LocalDateTime fechaCreacion
+        LocalDateTime fechaCreacion,
+        CategoriaResponse categoriaResponse
 ){
 }

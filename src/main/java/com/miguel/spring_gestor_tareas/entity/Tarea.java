@@ -74,6 +74,26 @@ public class Tarea {
     private LocalDateTime fechaCreacion;
 
     /**
+     * Relación muchos-a-uno con la tarea {@link Categoria}.
+     *
+     * <p>Relación muchos-a-uno con la entidad {@link Categoria}, cargada de forma diferida (LAZY),
+     * es decir, la categoría solo se obtiene cuando se accede explícitamente a ella,
+     * a diferencia de EAGER que la carga inmediatamente junto con la entidad principal (tarea).</p>
+     *
+     * <p>La columna en la base de datos que almacena la clave foránea es <b>categoria_id</b>,
+     * la cual referencia la tabla de categorías.</p>
+     *
+     * <p>Ejemplo de uso:
+     * <pre>{@code
+     * Categoria cat = tarea.getCategoria();
+     * }</pre>
+     * </p>
+     */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "categoria_id")
+    private Categoria categoria;
+
+    /**
      * Inicializa la fecha de creación de la tarea
      * - @PrePersist: es un callback (metodo que se ejecuta automaticamente durante el ciclo de vida de una entidad)
      *      de JPA que se ejecuta justo antes de insertar la entidad en la base de datos. En este caso antes de

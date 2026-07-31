@@ -1,0 +1,68 @@
+# ===== Otra forma de definir las propiedades de una aplicación spring boot
+# === Esta definición es jerárquica y más organizada. Importante la identación.
+
+spring:
+  application:
+    name: spring-gestor-tareas
+
+  # Indica que el perfil activo es dev. Se puede reescribir el profile
+  # cambiando las configuraciones de ejecución, pasando como parte de
+  # las variables de entorno lo siguiente: SPRING_PROFILES_ACTIVE=prod
+  profiles:
+    active: dev
+
+  # ========== H2 DB Configuration ========
+  # ===== Lo que pertenece a string datasource, h2, jpa, etc, queda debajo de Spring
+  datasource:
+    url: jdbc:h2:mem:tareasdb
+    driverClassName: org.h2.Driver
+    username: prueba
+    password: prueba
+
+  # === H2 Console ===
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+  # ===== JPA configuration =====
+  jpa:
+    database-platform: org.hibernate.dialect.H2Dialect
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+
+
+# Actuator configuration
+#  Por temas de seguridad no se recomienda exponer toda esta información en ambientes de producción
+management: # Configuración de Spring Boot Actuator
+  endpoints:
+    web:
+      exposure:
+        include: health, info, metrics, env, logger, beans, mappings # Endpoints expuestos vía web
+      base-path: /actuator # Ruta base para acceder a los endpoints
+
+  endpoint:
+    health:
+      show-details: always # Muestra siempre los detalles completos del estado de salud
+
+  info:
+    env:
+      enabled: true # Permite incluir variables de entorno en el endpoint /actuator/info
+
+info: # Información personalizada que se mostrará en /actuator/info
+  app:
+    description: "Un gestor de tareas hecho con spring boot" # Descripción de la aplicación
+    version: 1.0.0 # Versión de la aplicación
+    author: Miguel # Autor de la aplicación
+
+
+# === App info ====
+# == Las propiedades personalizadas se definen fuera de spring y al mismo tnivel.
+app:
+  name: Gestor de tareas   # Nombre de la aplicación
+  version: 1.0.0           # Versión actual de la aplicación
+  max-tasks-per-page: 10   # Propiedad personalizada
+
+
+

@@ -28,10 +28,10 @@ public interface TareaRepository extends JpaRepository<Tarea, Long> {
 
     /**
      * Query derivada de JPA que filtra las tareas según el valor del atributo completada
-     * @param completeda el valor del atributo usado en el query
+     * @param completada el valor del atributo usado en el query
      * @return la lista de tareas cuyo campo completada coincida con el pasado por parametro
      */
-    List<Tarea> findByCompletada(boolean completeda);
+    List<Tarea> findByCompletada(boolean completada);
 
     /**
      * Query derivada de JPA que busca las tareas cuyo campo titulo contenga la cadena
@@ -60,7 +60,7 @@ public interface TareaRepository extends JpaRepository<Tarea, Long> {
      * Los Pageables en Spring Data JPA sirven para manejar paginación y ordenamiento de resultados,
      * permitiendo dividir grandes conjuntos de datos en paginas mas pequeñas, facilitando el ordenamiento
      * y optimizando el rendimiento y usabilidad de las APIs
-     * @param completeda el estado a buscar
+     * @param completada el estado a buscar
      * @param pageable el objeto pageable
      * - Page: es un objeto que incluye no solo la lista de tareas, sino también la información de
      * paginación (total de páginas, numero de elementos, etc)
@@ -68,7 +68,7 @@ public interface TareaRepository extends JpaRepository<Tarea, Long> {
      * por fecha.
      * @return la respuesta paginada
      */
-    Page<Tarea> findByCompletada(boolean completeda, Pageable pageable);
+    Page<Tarea> findByCompletada(boolean completada, Pageable pageable);
 
     /**
      * Metodo que filtra tareas por contenido del titulo y devuelve resultados paginados y ordenados
@@ -98,5 +98,5 @@ public interface TareaRepository extends JpaRepository<Tarea, Long> {
             "FROM Tarea t " +
             "WHERE LOWER(t.titulo) LIKE LOWER(CONCAT('%', :titulo, '%')) " +
             "AND t.completada = :completada")
-    Page<Tarea> findByTituloContainingAndCompleteda(String titulo, Boolean completada, Pageable pageable);
+    Page<Tarea> findByTituloContainingAndCompletada(String titulo, Boolean completada, Pageable pageable);
 }

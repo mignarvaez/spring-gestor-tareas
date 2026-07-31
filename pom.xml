@@ -72,6 +72,18 @@
 			<artifactId>spring-boot-starter-webmvc-test</artifactId>
 			<scope>test</scope>
 		</dependency>
+
+		<!--
+			Dependencia de Spring Boot Actuator.
+			Proporciona endpoints de monitorización y métricas para la aplicación,
+			como estado de salud (/actuator/health), información (/actuator/info),
+			métricas de rendimiento (/actuator/metrics), entre otros.
+			Se usa para supervisar y administrar la aplicación en tiempo de ejecución.
+		-->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-actuator</artifactId>
+		</dependency>
 	</dependencies>
 
 	<build>

@@ -171,7 +171,7 @@ public class TareaService {
      * @return la lista de tareas paginadas que cumplen los criterios
      */
     public Page<TareaResponse> obtenerTareasPorTituloYEstado(String titulo, Boolean completada, Pageable pageable) {
-        return tareaRepository.findByTituloContainingAndCompleteda(titulo, completada, pageable)
+        return tareaRepository.findByTituloContainingAndCompletada(titulo, completada, pageable)
                 .map(tareaMapper::toResponse);
     }
 }

@@ -1,0 +1,36 @@
+# ===== Un archivo de configuraciones para el profile de stagging
+# Los Spring Profiles son una forma de organizar y activar configuraciones específicas
+# en una aplicación Spring Boot según el entorno en el que se ejecute.
+# Se activan con la propiedad spring.profiles.active.
+
+spring:
+  application:
+    name: spring-gestor-tareas
+
+  # ========== H2 DB Configuration ========
+  # ===== Lo que pertenece a string datasource, h2, jpa, etc, queda debajo de Spring
+  datasource:
+    url: jdbc:h2:mem:tareasdb
+    driverClassName: org.h2.Driver
+    username: prueba
+    password: prueba
+
+  # === H2 Console ===
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+  # ===== JPA configuration =====
+  jpa:
+    database-platform: org.hibernate.dialect.H2Dialect
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+
+# === App info ====
+# == Las propiedades personalizadas se definen fuera de spring y al mismo tnivel.
+app:
+  name: Gestor de tareas staging   # Nombre de la aplicación
+  version: 1.0.0           # Versión actual de la aplicación
+  max-tasks-per-page: 10   # Propiedad personalizada

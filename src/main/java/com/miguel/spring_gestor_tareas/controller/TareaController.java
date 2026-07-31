@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Controlador de tareas, se encarga de gestionar peticones HTTP, validar datos
+ * Controlador de tareas, se encarga de gestionar peticiones HTTP, validar datos
  * y retornar respuestas
  * - @RestController: marca la clase como un controlador donde cada metodo retorna
  * un objeto del dominio (en formato JSON o XML) en vez de una vista.
@@ -183,7 +183,7 @@ public class TareaController {
      * @param status el estado a buscar
      * @return la lista de tareas que cumplan con el estado indicado
      */
-    @GetMapping("/completeda/{status}")
+    @GetMapping("/completada/{status}")
     public List<TareaResponse> obtenerTareasPorEstado(@PathVariable boolean status) {
         return tareaService.obtenerTareasPorEstado(status);
     }

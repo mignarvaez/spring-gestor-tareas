@@ -34,6 +34,11 @@ public record TareaRequest(
         /**
          * Hace referencia a si la tarea ha sido completada o no
          */
-        Boolean completada
+        Boolean completada,
+
+        /**
+         * La id de la categoría a la que pertenece la tarea
+         */
+        Long categoriaId
 ) {
 }
